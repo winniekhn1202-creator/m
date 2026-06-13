@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mortgage Calculator</title>
+  <style>
+    :root {
+      --bg: #f4f1ec;
+      --surface: #fffdf9;
+      --text: #1a1814;
+      --muted: #5c564e;
+      --border: #d9d2c7;
+      --accent: #2d5a4a;
+      --accent-hover: #234839;
+      --result-bg: #eef4f1;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      overflow-x: clip;
+    }
+
+    main {
+      max-width: 32rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3rem;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      margin: 0 0 0.375rem;
+      font-size: 1.75rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+
+    form {
+      display: grid;
+      gap: 1.25rem;
+      padding: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.375rem;
+      font-size: 0.875rem;
+      font-weight: 550;
+    }
+
+    .hint {
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 0.625rem 0.75rem;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+    }
+
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    input:user-invalid:not(:placeholder-shown) {
+      border-color: #b44;
+    }
+
+    button {
+      margin-top: 0.25rem;
+      padding: 0.75rem 1rem;
+      font: inherit;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .results {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      background: var(--result-bg);
+      border: 1px solid #c5d8cf;
+      border-radius: 0.75rem;
+    }
+
+    .results[hidden] {
+      display: none;
+    }
+
+    .results h2 {
+      margin: 0 0 1rem;
+      font-size: 1rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.625rem 1rem;
+      margin: 0;
+    }
+
+    dt {
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+
+    dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .highlight {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 0.75rem;
+      margin-top: 0.375rem;
+      border-top: 1px solid #c5d8cf;
+    }
+
+    .highlight dt {
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .highlight dd {
+      font-size: 1.375rem;
+      color: var(--accent);
+    }
+
+    @media (max-width: 24rem) {
+      main {
+        padding-top: 1.5rem;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .highlight dd {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Mortgage Calculator</h1>
+      <p class="subtitle">Estimate your monthly payment, total cost, and interest.</p>
+    </header>
+
+    <form id="calculator" novalidate>
+      <label>
+        Home price
+        <input type="number" id="homePrice" name="homePrice" min="1" step="1000" value="400000" required>
+      </label>
+
+      <label>
+        Down payment
+        <span class="hint">($ or % of home price)</span>
+        <input type="text" id="downPayment" name="downPayment" value="80000" inputmode="decimal" required>
+      </label>
+
+      <label>
+        Loan term
+        <span class="hint">(years)</span>
+        <input type="number" id="loanTerm" name="loanTerm" min="1" max="40" step="1" value="30" required>
+      </label>
+
+      <label>
+        Interest rate
+        <span class="hint">(annual %)</span>
+        <input type="number" id="interestRate" name="interestRate" min="0" max="30" step="0.01" value="6.5" required>
+      </label>
+
+      <button type="submit">Calculate payment</button>
+    </form>
+
+    <section class="results" id="results" hidden aria-live="polite">
+      <h2>Your estimate</h2>
+      <dl>
+        <dt>Loan amount</dt>
+        <dd id="loanAmount">—</dd>
+
+        <dt>Monthly payment</dt>
+        <dd id="monthlyPayment">—</dd>
+
+        <dt>Total interest</dt>
+        <dd id="totalInterest">—</dd>
+
+        <dt>Total cost</dt>
+        <dd id="totalCost">—</dd>
+
+        <div class="highlight">
+          <dt>Monthly principal &amp; interest</dt>
+          <dd id="monthlyHighlight">—</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("calculator");
+    const results = document.getElementById("results");
+
+    const currency = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    });
+
+    function parseDownPayment(value, homePrice) {
+      const trimmed = value.trim();
+      if (trimmed.endsWith("%")) {
+        const percent = Number(trimmed.slice(0, -1));
+        if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+          throw new Error("Enter a valid down payment percentage.");
+        }
+        return homePrice * (percent / 100);
+      }
+
+      const amount = Number(trimmed.replace(/,/g, ""));
+      if (!Number.isFinite(amount) || amount < 0) {
+        throw new Error("Enter a valid down payment amount.");
+      }
+      return amount;
+    }
+
+    function calculateMortgage(principal, annualRate, years) {
+      const months = years * 12;
+
+      if (months <= 0) {
+        throw new Error("Loan term must be at least 1 year.");
+      }
+
+      if (principal <= 0) {
+        throw new Error("Loan amount must be greater than zero.");
+      }
+
+      if (annualRate === 0) {
+        const payment = principal / months;
+        return {
+          monthlyPayment: payment,
+          totalInterest: 0,
+          totalCost: principal,
+        };
+      }
+
+      const monthlyRate = annualRate / 100 / 12;
+      const factor = Math.pow(1 + monthlyRate, months);
+      const monthlyPayment = (principal * monthlyRate * factor) / (factor - 1);
+      const totalCost = monthlyPayment * months;
+      const totalInterest = totalCost - principal;
+
+      return { monthlyPayment, totalInterest, totalCost };
+    }
+
+    function showResults({ loanAmount, monthlyPayment, totalInterest, totalCost }) {
+      document.getElementById("loanAmount").textContent = currency.format(loanAmount);
+      document.getElementById("monthlyPayment").textContent = currency.format(monthlyPayment);
+      document.getElementById("totalInterest").textContent = currency.format(totalInterest);
+      document.getElementById("totalCost").textContent = currency.format(totalCost);
+      document.getElementById("monthlyHighlight").textContent = currency.format(monthlyPayment);
+      results.hidden = false;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const homePrice = Number(document.getElementById("homePrice").value);
+      const loanTerm = Number(document.getElementById("loanTerm").value);
+      const interestRate = Number(document.getElementById("interestRate").value);
+      const downPaymentInput = document.getElementById("downPayment").value;
+
+      try {
+        if (!Number.isFinite(homePrice) || homePrice <= 0) {
+          throw new Error("Enter a valid home price.");
+        }
+
+        const downPayment = parseDownPayment(downPaymentInput, homePrice);
+        if (downPayment >= homePrice) {
+          throw new Error("Down payment must be less than the home price.");
+        }
+
+        const loanAmount = homePrice - downPayment;
+        const { monthlyPayment, totalInterest, totalCost } = calculateMortgage(
+          loanAmount,
+          interestRate,
+          loanTerm
+        );
+
+        showResults({ loanAmount, monthlyPayment, totalInterest, totalCost });
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    form.requestSubmit();
+  </script>
+</body>
+</html>
